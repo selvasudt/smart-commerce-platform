@@ -1,0 +1,17 @@
+target/
+*.jar
+*.class
+.idea/
+*.iml
+.vscode/
+.settings/
+.DS_Store
+Thumbs.db
+*.log
+logs/
+postgres_data/
+redis_data/
+.git/
+.gitignore
+README.md
+load-test/

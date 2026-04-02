@@ -1,0 +1,58 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: cart-service
+
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      timeout: 5000
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+
+jwt:
+  secret: ${JWT_SECRET:SmartCommercePlatformSecretKeyForJWTTokenGeneration2025SecureEnough}
+
+services:
+  catalog:
+    url: ${CATALOG_SERVICE_URL:http://catalog-service:8082}
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      catalog-service:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10000
+        permittedNumberOfCallsInHalfOpenState: 3
+        slowCallDurationThreshold: 3000
+        slowCallRateThreshold: 80
+        registerHealthIndicator: true
+  retry:
+    instances:
+      catalog-service:
+        maxAttempts: 3
+        waitDuration: 500ms
+        retryExceptions:
+          - com.smartcommerce.common.exception.ServiceUnavailableException
+          - java.io.IOException
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  health:
+    circuitbreakers:
+      enabled: true
+
+logging:
+  level:
+    com.smartcommerce: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [service=cart-service traceId=%X{traceId:-} correlationId=%X{correlationId:-}] %logger{36} - %msg%n"
